@@ -1,0 +1,36 @@
+apiVersion: apiextensions.crossplane.io/v2
+kind: CompositeResourceDefinition
+metadata:
+  name: employees.lab.bosswt.dev        # must be <plural>.<group>
+spec:
+  scope: Namespaced
+  group: lab.bosswt.dev
+  names:
+    kind: Employee
+    plural: employees
+  versions:
+    - name: v1alpha1
+      served: true
+      referenceable: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required: [githubUsername, teams]
+              properties:
+                githubUsername:
+                  type: string
+                teams:
+                  type: array
+                  items:
+                    type: object
+                    required: [name]
+                    properties:
+                      name:
+                        type: string
+                      role:
+                        type: string
+                        enum: [member, maintainer]
+                        default: member
