@@ -16,6 +16,9 @@ spec:
     - { group: pkg.crossplane.io, kind: Provider}
     - { group: github.m.upbound.io, kind: ClusterProviderConfig}
     - { group: "", kind: Namespace}
+    - { group: pkg.crossplane.io, kind: Function }
+    - { group: apiextensions.crossplane.io, kind: CompositeResourceDefinition }
+    - { group: apiextensions.crossplane.io, kind: Composition }
   namespaceResourceWhitelist:
     - { group: "", kind: ServiceAccount }
     - { group: external-secrets.io, kind: ExternalSecret}

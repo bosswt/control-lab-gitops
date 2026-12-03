@@ -1,0 +1,40 @@
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: employee-github
+spec:
+  compositeTypeRef:
+    apiVersion: lab.bosswt.dev/v1alpha1
+    kind: Employee
+  mode: Pipeline
+  pipeline:
+    - step: render-memberships
+      functionRef:
+        name: function-go-templating
+      input:
+        apiVersion: gotemplating.fn.crossplane.io/v1beta1
+        kind: GoTemplate
+        source: Inline
+        inline:
+          template: |
+            {{- $xr := .observed.composite.resource }}
+            {{- range $t := $xr.spec.teams }}
+            ---
+            apiVersion: team.github.m.upbound.io/v1alpha1
+            kind: TeamMembership
+            metadata:
+              annotations:
+                gotemplating.fn.crossplane.io/composition-resource-name: team-{{ $t.name }}
+            spec:
+              forProvider:
+                username: {{ $xr.spec.githubUsername }}
+                role: {{ $t.role }}
+                teamIdRef:
+                  name: {{ $t.name }}
+              providerConfigRef:
+                kind: ClusterProviderConfig
+                name: default
+            {{- end }}
+    - step: mark-ready
+      functionRef:
+        name: function-auto-ready
